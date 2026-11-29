@@ -1,0 +1,398 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTokenId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function myEmailKey() {
+      return myEmail().replace('[^a-z0-9]', '_');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && myEmail() == 'dxjdegford@gmail.com';
+    }
+
+    function myStaffDocExists() {
+      return exists(/databases/$(database)/documents/staff_members/$(myEmailKey()));
+    }
+
+    function myStaffData() {
+      return get(/databases/$(database)/documents/staff_members/$(myEmailKey())).data;
+    }
+
+    function isStaff() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && myStaffDocExists() && myStaffData().active == true);
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isStaff() && myStaffData().role == 'admin');
+    }
+
+    function isAdminOrManager() {
+      return isBootstrappedAdmin()
+        || (isStaff() && (myStaffData().role == 'admin' || myStaffData().role == 'gerente'));
+    }
+
+    function isValidStaffMember(data) {
+      return data.keys().hasAll([
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt',
+          'createdByUid'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'displayName',
+          'role',
+          'active',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt',
+          'createdByUid'
+        ])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 120
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 80
+        && data.role in ['admin', 'gerente', 'operador']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.lastLoginAt is timestamp
+        && data.createdByUid is string
+        && data.createdByUid.size() >= 1
+        && data.createdByUid.size() <= 128;
+    }
+
+    function isValidPaymentSettings(data) {
+      return data.keys().hasAll([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'accessToken',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'accessToken',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 80
+        && data.bankName is string && data.bankName.size() <= 80
+        && data.accountHolder is string && data.accountHolder.size() >= 1 && data.accountHolder.size() <= 100
+        && data.clabe is string && data.clabe.size() <= 26
+        && data.accountNumber is string && data.accountNumber.size() <= 26
+        && data.referenceHint is string && data.referenceHint.size() <= 80
+        && data.notes is string && data.notes.size() <= 280
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 15
+        && data.transferEnabled is bool
+        && data.cardEnabled is bool
+        && data.cashEnabled is bool
+        && data.qrNfcEnabled is bool
+        && data.accessToken is string
+        && data.accessToken.size() >= 16
+        && data.accessToken.size() <= 64
+        && data.accessToken.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedAt is timestamp
+        && data.updatedByUid is string
+        && data.updatedByUid.size() >= 1
+        && data.updatedByUid.size() <= 128;
+    }
+
+    function isValidPublicPaymentLink(data) {
+      return data.keys().hasAll([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'updatedAt'
+        ])
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 80
+        && data.bankName is string && data.bankName.size() <= 80
+        && data.accountHolder is string && data.accountHolder.size() >= 1 && data.accountHolder.size() <= 100
+        && data.clabe is string && data.clabe.size() <= 26
+        && data.accountNumber is string && data.accountNumber.size() <= 26
+        && data.referenceHint is string && data.referenceHint.size() <= 80
+        && data.notes is string && data.notes.size() <= 280
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 15
+        && data.transferEnabled is bool
+        && data.cardEnabled is bool
+        && data.cashEnabled is bool
+        && data.qrNfcEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceSheets(data) {
+      return data.keys().hasAll([
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'title',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'title',
+          'updatedAt',
+          'updatedByUid'
+        ])
+        && data.spreadsheetId is string
+        && data.spreadsheetId.size() >= 10
+        && data.spreadsheetId.size() <= 128
+        && data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.spreadsheetUrl is string
+        && data.spreadsheetUrl.size() >= 10
+        && data.spreadsheetUrl.size() <= 256
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.updatedAt is timestamp
+        && data.updatedByUid is string
+        && data.updatedByUid.size() >= 1
+        && data.updatedByUid.size() <= 128;
+    }
+
+    match /staff_members/{memberId} {
+      allow get: if isVerifiedUser()
+        && isValidId(memberId)
+        && (memberId == myEmailKey() || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (isBootstrappedAdmin() || resource.data.email == myEmail());
+
+      allow create: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidStaffMember(incoming())
+        && isAdmin()
+        && incoming().email == incoming().email.lower()
+        && memberId == incoming().email.replace('[^a-z0-9]', '_')
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().lastLoginAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidStaffMember(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().email == existing().email
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt']))
+          || (memberId == myEmailKey() && existing().active == true && incoming().diff(existing()).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt']) && incoming().lastLoginAt == request.time)
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(memberId)
+        && isAdmin()
+        && memberId != myEmailKey();
+    }
+
+    match /payment_settings/{settingId} {
+      allow get: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'current'
+        && isStaff();
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'current'
+        && isValidPaymentSettings(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && settingId == 'current'
+        && isValidPaymentSettings(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'accessToken',
+          'updatedAt',
+          'updatedByUid'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /public_payment_links/{tokenId} {
+      allow get: if isValidTokenId(tokenId)
+        && existing().qrNfcEnabled == true;
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidTokenId(tokenId)
+        && isValidPublicPaymentLink(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidTokenId(tokenId)
+        && isValidPublicPaymentLink(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName',
+          'bankName',
+          'accountHolder',
+          'clabe',
+          'accountNumber',
+          'referenceHint',
+          'notes',
+          'whatsappNumber',
+          'transferEnabled',
+          'cardEnabled',
+          'cashEnabled',
+          'qrNfcEnabled',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidTokenId(tokenId)
+        && isAdminOrManager();
+    }
+
+    match /workspace_settings/{configId} {
+      allow get: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'sheets'
+        && isStaff();
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'sheets'
+        && isValidWorkspaceSheets(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'sheets'
+        && isValidWorkspaceSheets(incoming())
+        && isAdminOrManager()
+        && incoming().updatedAt == request.time
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'title',
+          'updatedAt',
+          'updatedByUid'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(configId)
+        && configId == 'sheets'
+        && isAdminOrManager();
+    }
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authorized staff member profile and role assignment for La fuentecita back-office.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (lowercase)",
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full display name of the staff member",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "gerente", "operador"],
+          "description": "Access role in the operational panel"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the staff member account is enabled"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last modification"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last authenticated sign-in"
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "role",
+        "active",
+        "createdAt",
+        "updatedAt",
+        "lastLoginAt",
+        "createdByUid"
+      ]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Bank transfer details, accepted payment methods, and active QR/NFC access token.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "accountHolder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "clabe": {
+          "type": "string",
+          "maxLength": 26
+        },
+        "accountNumber": {
+          "type": "string",
+          "maxLength": 26
+        },
+        "referenceHint": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "transferEnabled": {
+          "type": "boolean"
+        },
+        "cardEnabled": {
+          "type": "boolean"
+        },
+        "cashEnabled": {
+          "type": "boolean"
+        },
+        "qrNfcEnabled": {
+          "type": "boolean"
+        },
+        "accessToken": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "businessName",
+        "bankName",
+        "accountHolder",
+        "clabe",
+        "accountNumber",
+        "referenceHint",
+        "notes",
+        "whatsappNumber",
+        "transferEnabled",
+        "cardEnabled",
+        "cashEnabled",
+        "qrNfcEnabled",
+        "accessToken",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    },
+    "PublicPaymentLink": {
+      "title": "PublicPaymentLink",
+      "description": "Public customer-only payment payload keyed by unguessable QR/NFC access token.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "accountHolder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "clabe": {
+          "type": "string",
+          "maxLength": 26
+        },
+        "accountNumber": {
+          "type": "string",
+          "maxLength": 26
+        },
+        "referenceHint": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "transferEnabled": {
+          "type": "boolean"
+        },
+        "cardEnabled": {
+          "type": "boolean"
+        },
+        "cashEnabled": {
+          "type": "boolean"
+        },
+        "qrNfcEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "businessName",
+        "bankName",
+        "accountHolder",
+        "clabe",
+        "accountNumber",
+        "referenceHint",
+        "notes",
+        "whatsappNumber",
+        "transferEnabled",
+        "cardEnabled",
+        "cashEnabled",
+        "qrNfcEnabled",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceSheetsConfig": {
+      "title": "WorkspaceSheetsConfig",
+      "description": "Linked Google Spreadsheet identifier and metadata synced across authorized devices.",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "spreadsheetId",
+        "spreadsheetUrl",
+        "title",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    }
+  },
+  "firestore": {
+    "/staff_members/{memberId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Authorized staff accounts keyed by sanitized email identifier"
+    },
+    "/payment_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentSettings" },
+      "description": "Private back-office payment configuration and QR/NFC token state"
+    },
+    "/public_payment_links/{tokenId}": {
+      "schema": { "$ref": "#/entities/PublicPaymentLink" },
+      "description": "Customer-facing payment details accessible only by exact unguessable token ID when enabled"
+    },
+    "/workspace_settings/{configId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSheetsConfig" },
+      "description": "Shared Google Sheets connection reference for authorized staff"
+    }
+  }
+}

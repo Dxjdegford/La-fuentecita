@@ -1,0 +1,8 @@
+{
+  "name": "Heritage Hearth — Panel Operativo",
+  "description": "Panel administrativo de restaurante conectado de forma bidireccional a Google Sheets para gráficas de ventas, inventario, recetas y conciliación de caja.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
